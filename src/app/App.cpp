@@ -1,6 +1,7 @@
 #include "App.h"
 
 #include <AboutWindow.h>
+#include <Alert.h>
 #include <Autolock.h>
 #include <Directory.h>
 #include <Catalog.h>
@@ -42,7 +43,8 @@ App::App()
 	:
 	BApplication(kAppSignature),
 	fLock("state"),
-	fStartHidden(false)
+	fStartHidden(false),
+	fToldUnsupported(false)
 {
 	// the core's texts (rule descriptions, lifetimes) through the catalog
 	ps::Translate = [](const char* text) {
@@ -162,6 +164,20 @@ App::_Refresh()
 	}
 	_UpdateAlerts(state.alerts);
 	_Broadcast(kMsgStateChanged);
+
+	// the server found no connection filter in the kernel: say so, once
+	if (state.filter == PS_FILTER_UNAVAILABLE && !fToldUnsupported) {
+		fToldUnsupported = true;
+		BAlert* alert = new BAlert(B_TRANSLATE("Not supported"),
+			B_TRANSLATE("PowerSnitch isn't supported on this system.\n\n"
+				"It needs a connection filter in Renku OS's network stack to "
+				"hold and block connections, and this system doesn't have it "
+				"yet (RenkuOS/Source pull request #678). Until it does, "
+				"nothing is filtered."),
+			B_TRANSLATE("Bummer"), NULL, NULL, B_WIDTH_AS_USUAL, B_STOP_ALERT);
+		alert->SetShortcut(0, B_ESCAPE);
+		alert->Go(NULL);
+	}
 }
 
 

@@ -1,9 +1,10 @@
-1	English	application/x-vnd.PowerSnitch	129553225
+1	English	application/x-vnd.PowerSnitch	1829120386
 Delete profile	SettingsWindow		Delete profile
 Any connection	AlertWindow		Any connection
 to any server	Core		to any server
 Program:	AlertWindow		Program:
 The system's DNS servers	RuleEditor		The system's DNS servers
+PowerSnitch isn't supported on this system.\n\nIt needs a connection filter in Renku OS's network stack to hold and block connections, and this system doesn't have it yet (RenkuOS/Source pull request #678). Until it does, nothing is filtered.	App		PowerSnitch isn't supported on this system.\n\nIt needs a connection filter in Renku OS's network stack to hold and block connections, and this system doesn't have it yet (RenkuOS/Source pull request #678). Until it does, nothing is filtered.
 Keep the profile	SettingsWindow		Keep the profile
 No profile	MainWindow		No profile
 Profile per network	SettingsWindow		Profile per network
@@ -83,8 +84,8 @@ Details	AlertWindow		Details
 Cancel	MainWindow		Cancel
 The port isn't valid. Use a number from 0 to 65535, a list such as 80, 443, or a range such as 8000-8100.	RuleEditor		The port isn't valid. Use a number from 0 to 65535, a list such as 80, 443, or a range such as 8000-8100.
 Discover devices on the local network (mDNS, LLMNR, SSDP)	Core		Discover devices on the local network (mDNS, LLMNR, SSDP)
-Don't switch automatically	SettingsWindow		Don't switch automatically
 Any process	Core		Any process
+Don't switch automatically	SettingsWindow		Don't switch automatically
 Turn off	MainWindow		Turn off
 → outgoing	MainWindow		→ outgoing
 Edit rule…	MainWindow		Edit rule…
@@ -104,6 +105,7 @@ For 7 days	Core		For 7 days
 {0, plural, one{# program} other{# programs}}	MainWindow		{0, plural, one{# program} other{# programs}}
 Imported %rules% and %denied%.	MainWindow		Imported %rules% and %denied%.
 Last	MainWindow		Last
+Bummer	App		Bummer
 Cancel	RuleEditor		Cancel
 On	MainWindow		On
 Profile	MainWindow		Profile
@@ -137,6 +139,7 @@ Deny outgoing connections	Core		Deny outgoing connections
 Allow	MainWindow		Allow
 %1 – PowerSnitch	AlertWindow		%1 – PowerSnitch
 Name	MainWindow		Name
+Not supported	App		Not supported
 Search rules:	MainWindow		Search rules:
 Only from %1	AlertWindow		Only from %1
 The address of a list (.lsrules, hosts file or one domain per line), or pick a suggestion.	MainWindow		The address of a list (.lsrules, hosts file or one domain per line), or pick a suggestion.
@@ -194,8 +197,8 @@ Address:	MainWindow		Address:
 {0, plural, one{# made to apply to the next copy or version of its program} other{# made to apply to the next copy or version of their program}}	MainWindow		{0, plural, one{# made to apply to the next copy or version of its program} other{# made to apply to the next copy or version of their program}}
 Deny	RuleEditor		Deny
 from {0}	Core		from {0}
-Based on SnitchBox by MatzeRunner8 (MIT).	App		Based on SnitchBox by MatzeRunner8 (MIT).
 Filter stopped	Core		Filter stopped
+Based on SnitchBox by MatzeRunner8 (MIT).	App		Based on SnitchBox by MatzeRunner8 (MIT).
 %list% is up to date.	MainWindow		%list% is up to date.
 Mode:	MainWindow		Mode:
 Another firewall holds the filter	MainWindow		Another firewall holds the filter
@@ -222,8 +225,8 @@ Incoming	RuleEditor		Incoming
 Edit rule	RuleEditor		Edit rule
 Also monitor incoming connections	SettingsWindow		Also monitor incoming connections
 Remote	MainWindow		Remote
-Turn on/off	MainWindow		Turn on/off
 {0, plural, one{# removed: its program is gone} other{# removed: their program is gone}}	MainWindow		{0, plural, one{# removed: its program is gone} other{# removed: their program is gone}}
+Turn on/off	MainWindow		Turn on/off
 For 1 day	Core		For 1 day
 All	MainWindow		All
 to the system's DNS servers	Core		to the system's DNS servers

@@ -60,6 +60,7 @@ private:
 	std::map<int64, BMessenger> fAlertWindows;
 	BMessage fSettings;
 	bool fStartHidden;
+	bool fToldUnsupported;	// the "not supported" alert was shown
 };
 
 App* app();

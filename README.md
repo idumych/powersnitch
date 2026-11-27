@@ -14,7 +14,8 @@ until launch_daemon starts it again).
 
 It needs **Renku OS with the connection filter** in its network stack
 (`kernel/renku-net-filter.patch`, not merged yet). On a system without it
-the app says that nothing is filtered.
+the app says once, in a popup, that it isn't supported there, and nothing is
+filtered.
 
 | Part | What it is | Docs |
 |---|---|---|
@@ -25,5 +26,4 @@ the app says that nothing is filtered.
 | `pscli` | the server's protocol from the command line | tools/pscli.cpp |
 
 Build on Renku: `make` (app, server, pscli, tests); `sh packaging/build-hpkg.sh`
-for the package. Translations: `make catkeys`, then `locales/<lang>.catkeys`
-(German included).
+for the package. Translations: `make catkeys`, then `locales/<lang>.catkeys`.

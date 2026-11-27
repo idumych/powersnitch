@@ -50,12 +50,11 @@ Window positions and sizes are remembered (`~/config/settings/PowerSnitch/
 app_settings`). The icon (`res/icon.rdef`, from `tools/make-icon.py`) is a blue
 shield with a green check, readable at 16 px.
 
-**Translations:** `make catkeys` collects `locales/en.catkeys` (231 texts),
+**Translations:** `make catkeys` collects `locales/en.catkeys` (236 texts),
 including the core's (rule descriptions, lifetimes; listed in
 `src/app/catalog/CoreStrings.cpp` by `tools/core-strings.py`, translated at run
 time through `ps::Translate`). Every other `locales/<lang>.catkeys` is linked
-into the app as a resource. German is included (`tools/make-de-catkeys.py`,
-using SnitchBox's own German terms). Counts use ICU plural forms
+into the app as a resource (none yet). Counts use ICU plural forms
 (`src/app/Text.h`).
 
 ## Different from SnitchBox, on purpose
@@ -83,8 +82,7 @@ the Blocklists tab with an imported and a downloaded list; the app started
 by the server for an alert with no window open (`--alerts`): only the alert
 showed, Enter denied (nettest refused), and the app quit by itself.
 
-Also checked: the German catalog (menus, tabs, plural forms: "1 Programm ·
-3 Gegenstellen"); 15 pt system fonts (nothing clipped, icons and rows scale; the
+Also checked: 15 pt system fonts (nothing clipped, icons and rows scale; the
 default window size is capped at the screen); an alert answered with the
 keyboard alone (Tab walks the scopes, the lifetime menu and the buttons, Space
 picks, Enter is Deny); window position and size after quitting and starting
