@@ -1,4 +1,4 @@
-1	English	application/x-vnd.PowerSnitch	1829120386
+1	English	application/x-vnd.PowerSnitch	1660956601
 Delete profile	SettingsWindow		Delete profile
 Any connection	AlertWindow		Any connection
 to any server	Core		to any server
@@ -95,7 +95,6 @@ not yet	MainWindow		not yet
 Lifetime:	AlertWindow		Lifetime:
 No connection filter in this system	MainWindow		No connection filter in this system
 Allow outgoing connections	Core		Allow outgoing connections
-A blocklist denies all programs connections to the listed domains and their subdomains. Your own allow rules for a host or domain take precedence.	MainWindow		A blocklist denies all programs connections to the listed domains and their subdomains. Your own allow rules for a host or domain take precedence.
 Only from domain %1 and port %2	AlertWindow		Only from domain %1 and port %2
 %list%: %error%	MainWindow		%list%: %error%
 Import rules	MainWindow		Import rules
@@ -116,6 +115,7 @@ Lifetime	MainWindow		Lifetime
 Cleaning up changes no decision. It would turn %before% into %after%:\n\n	MainWindow		Cleaning up changes no decision. It would turn %before% into %after%:\n\n
 Choose…	RuleEditor		Choose…
 Clean up	MainWindow		Clean up
+A blocklist denies all programs' connections to the listed domains and their subdomains. Your own allow rules for a host or domain take precedence.	MainWindow		A blocklist denies all programs' connections to the listed domains and their subdomains. Your own allow rules for a host or domain take precedence.
 Edit…	MainWindow		Edit…
 %from% of the same kind combined into %into%	MainWindow		%from% of the same kind combined into %into%
 Only domain %1	AlertWindow		Only domain %1

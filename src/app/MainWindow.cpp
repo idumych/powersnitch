@@ -893,7 +893,7 @@ BlocklistsView::BlocklistsView()
 	fList->SetInvocationMessage(new BMessage(kMsgToggleList));
 
 	BStringView* info = new BStringView("info", B_TRANSLATE("A blocklist denies all "
-		"programs connections to the listed domains and their subdomains. Your "
+		"programs' connections to the listed domains and their subdomains. Your "
 		"own allow rules for a host or domain take precedence."));
 	info->SetHighUIColor(B_PANEL_TEXT_COLOR, B_DARKEN_1_TINT);
 	info->SetExplicitMinSize(BSize(em(10), B_SIZE_UNSET));
