@@ -1,1 +1,5 @@
 build/
+dist/
+obj/
+*.hpkg
+.haiku-headers/
