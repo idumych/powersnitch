@@ -17,6 +17,22 @@ It needs **Renku OS with the connection filter** in its network stack
 the app says once, in a popup, that it isn't supported there, and nothing is
 filtered.
 
+## Screenshots
+
+![The alert window asking about an incoming SSH connection](docs/screenshots/renku-alert.png)
+
+An alert: sshd wants to accept a connection; the decision becomes a rule.
+
+![The Rules tab with factory and own rules](docs/screenshots/renku-rules.png)
+
+Rules: the factory rules (DNS, DHCP, updates, time) and your own.
+
+![The Network monitor with a connection denied by a blocklist](docs/screenshots/renku-network-monitor.png)
+
+Network monitor: what each program connected to, with a blocklist hit.
+
+## Parts
+
 | Part | What it is | Docs |
 |---|---|---|
 | Kernel hook | holds new connections and asks a server; copies DNS answers | docs/kernel-hook.md |
