@@ -1,0 +1,5 @@
+PowerSnitch shows which program wants to connect where, holds the connection and lets you allow or deny it, once or with a rule. Rules apply per program, host, domain, address range, port and protocol, in profiles that can switch by network. Blocklists (.lsrules, hosts files) deny whole lists of domains; rules import from and export to Little Snitch's .lsrules format.
+
+It needs Renku OS with the connection filter in its network stack. Without it the app shows that nothing is filtered.
+
+A native port of SnitchBox (MIT) by MatzeRunner8.

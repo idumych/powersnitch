@@ -1,0 +1,29 @@
+# PowerSnitch
+
+An application firewall for Renku OS: it shows which program wants to connect
+where, holds the connection and lets you allow or deny it, once or with a
+rule. A native port of [SnitchBox](https://github.com/MatzeRunner8/SnitchBox)
+(Windows, MIT) to the Haiku API.
+
+**What it protects against:** programs that connect where you don't want
+them to (telemetry, updaters, a game phoning home). It is no defence against
+malware already running on the computer: on Haiku every program runs as the
+same user, so a hostile one can answer its own alert, turn the filter off
+through the server's messages, or stop the server (then nothing is filtered
+until launch_daemon starts it again).
+
+It needs **Renku OS with the connection filter** in its network stack
+(`kernel/renku-net-filter.patch`, not merged yet). On a system without it
+the app says that nothing is filtered.
+
+| Part | What it is | Docs |
+|---|---|---|
+| Kernel hook | holds new connections and asks a server; copies DNS answers | docs/kernel-hook.md |
+| `src/core` | rules, blocklists, profiles, DNS names (portable C++17, `make test`) | docs/core.md |
+| `powersnitch_server` | connects the hook to the rules; started by launch_daemon | docs/server.md |
+| `PowerSnitch` | alert window, rules, Network monitor, blocklists, settings | docs/app.md |
+| `pscli` | the server's protocol from the command line | tools/pscli.cpp |
+
+Build on Renku: `make` (app, server, pscli, tests); `sh packaging/build-hpkg.sh`
+for the package. Translations: `make catkeys`, then `locales/<lang>.catkeys`
+(German included).

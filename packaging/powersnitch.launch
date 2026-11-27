@@ -1,0 +1,7 @@
+# Starts PowerSnitch's filter server with the desktop, and again if it ends.
+# Installed as data/user_launch/powersnitch.
+target desktop {
+	service x-vnd.PowerSnitch-server {
+		launch /boot/system/servers/powersnitch_server
+	}
+}
