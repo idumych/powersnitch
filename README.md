@@ -1,5 +1,7 @@
 # PowerSnitch
 
+![PowerSnitch: Who's calling out? You decide. Screenshots of the Rules tab, the Network monitor and the alert asking about an incoming SSH connection](docs/hero.png)
+
 An application firewall for Renku OS: it shows which program wants to connect
 where, holds the connection and lets you allow or deny it, once or with a
 rule. A native port of [SnitchBox](https://github.com/MatzeRunner8/SnitchBox)

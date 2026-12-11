@@ -1,0 +1,13 @@
+{
+  "name": "PowerSnitch",
+  "title": ["Who's calling out?", "You decide."],
+  "subtitle": ["An application firewall for Renku OS: allow or", "deny each program's connections, once or by rule."],
+  "chips": [["Renku OS", "x86_64 .hpkg"], ["SnitchBox", "native port"], ["MIT", "licence"]],
+  "footer": "alerts  ·  rules  ·  blocklists",
+  "style": "beos",
+  "cards": [
+    {"path": "../screenshots/renku-rules.png", "caption": "Rules", "crop": [0, 33, 855, 617], "x": 590, "y": 46, "width": 360, "angle": 3},
+    {"path": "../screenshots/renku-network-monitor.png", "caption": "Network monitor", "crop": [0, 33, 855, 617], "x": 860, "y": 250, "width": 390, "angle": -3},
+    {"path": "../screenshots/renku-alert.png", "caption": "Allow or deny?", "crop": [2, 34, 472, 469], "x": 640, "y": 300, "width": 270, "angle": -2}
+  ]
+}
