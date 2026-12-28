@@ -19,6 +19,8 @@ It needs **Renku OS with the connection filter** in its network stack
 the app says once, in a popup, that it isn't supported there, and nothing is
 filtered.
 
+On Renku OS, PowerSnitch is also in [Spritz Depot](https://spritzdepot.desktoponfire.com/app/io.github.idumych.powersnitch), which installs it and follows new releases.
+
 ## Screenshots
 
 ![The alert window asking about an incoming SSH connection](docs/screenshots/renku-alert.png)
