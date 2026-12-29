@@ -1,7 +1,7 @@
 // Private kernel interfaces the server uses, copied from RenkuOS/Source
 // (headers/private/net/net_stat.h, arp_control.h, system/syscalls.h).
-// net_filter.h next to this file is a verbatim copy of
-// headers/private/net/net_filter.h from the connection filter patch.
+// net_policy.h next to this file is a verbatim copy of
+// headers/private/net/net_policy.h (network/policy, version 2).
 #pragma once
 
 #include <OS.h>

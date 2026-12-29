@@ -1,10 +1,9 @@
-1	English	application/x-vnd.PowerSnitch	1660956601
+1	English	application/x-vnd.PowerSnitch	502451551
 Delete profile	SettingsWindow		Delete profile
 Any connection	AlertWindow		Any connection
 to any server	Core		to any server
 Program:	AlertWindow		Program:
 The system's DNS servers	RuleEditor		The system's DNS servers
-PowerSnitch isn't supported on this system.\n\nIt needs a connection filter in Renku OS's network stack to hold and block connections, and this system doesn't have it yet (RenkuOS/Source pull request #678). Until it does, nothing is filtered.	App		PowerSnitch isn't supported on this system.\n\nIt needs a connection filter in Renku OS's network stack to hold and block connections, and this system doesn't have it yet (RenkuOS/Source pull request #678). Until it does, nothing is filtered.
 Keep the profile	SettingsWindow		Keep the profile
 No profile	MainWindow		No profile
 Profile per network	SettingsWindow		Profile per network
@@ -212,6 +211,7 @@ Any server	RuleEditor		Any server
 Unknown program	MainWindow		Unknown program
 No rule	MainWindow		No rule
 Domains such as example.com; they include all their subdomains. Separate several with commas.	RuleEditor		Domains such as example.com; they include all their subdomains. Separate several with commas.
+PowerSnitch isn't supported on this system.\n\nIt needs the connection policy of Renku OS's network stack (network/policy, version 2) to hold and block connections, and this system doesn't have it. Until it does, nothing is filtered.	App		PowerSnitch isn't supported on this system.\n\nIt needs the connection policy of Renku OS's network stack (network/policy, version 2) to hold and block connections, and this system doesn't have it. Until it does, nothing is filtered.
 Address assignment (DHCP)	Core		Address assignment (DHCP)
 {0, plural, one{# denied domain} other{# denied domains}}	MainWindow		{0, plural, one{# denied domain} other{# denied domains}}
 OK	RuleEditor		OK

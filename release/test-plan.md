@@ -1,15 +1,17 @@
 # Test plan: PowerSnitch
 
-PowerSnitch needs the connection filter from RenkuOS/Source PR #678, which
-no released system has. So the package is tested twice:
+PowerSnitch needs the connection policy `network/policy`, version 2
+(RenkuOS/Source PR #2435), which no released system has. So the package is
+tested twice:
 
-- **`haiku-b6-test`** (stock R1/beta6, no filter): the standard checks
-  (release-test.md) and `not-supported`, `server`, `rules`. This is what most
-  users will see today: the package installs, the server starts from
-  launch_daemon, says the filter is missing, and the app says so once.
+- **`haiku-b6-test`** (stock R1/beta6, no policy): the standard checks
+  (release-test.md) and `not-supported`, `server`, `rules`. The package
+  requires `net_policy >= 2`, so pkgman refuses it there; these checks
+  run from a source build (`make`) and show what the app does without the
+  policy: the server says it is missing, and the app says so once.
 - **`powersnitch-vm`** (QEMU, `~/VMs/powersnitch/run.sh`, SSH port 2229;
-  Renku with the PR #678 network stack in
-  `/boot/system/non-packaged/add-ons/kernel/network/stack`): `renku-filter`,
+  Renku with the #2435 network stack and policy modules in
+  `/boot/system/non-packaged/add-ons/kernel/network/`): `renku-filter`,
   a real connection held and released by the installed package.
 
 KVM can't run while a VirtualBox VM is running: shut `haiku-b6-test` down
@@ -103,6 +105,6 @@ PASS when: every line of `renku-filter.txt` starts with PASS, including
 the installed package (`ls /boot/system/packages | grep '^powersnitch-'`)
 to its top, so it shows the tested artifact.
 
-The full suites (`tests/server-test.sh`, `kernel/test-hook.sh`) run against
-a source build in `~/ps`, not the package; run them before the release
+The full suite (`tests/server-test.sh`) runs against
+a source build in `~/ps`, not the package; run it before the release
 build, not as release evidence.

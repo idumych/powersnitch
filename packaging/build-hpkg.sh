@@ -67,6 +67,7 @@ provides		{
 }
 requires		{
 	haiku >= r1~beta6
+	net_policy >= 2
 }
 INFO
 

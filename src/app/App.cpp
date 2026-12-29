@@ -170,10 +170,10 @@ App::_Refresh()
 		fToldUnsupported = true;
 		BAlert* alert = new BAlert(B_TRANSLATE("Not supported"),
 			B_TRANSLATE("PowerSnitch isn't supported on this system.\n\n"
-				"It needs a connection filter in Renku OS's network stack to "
-				"hold and block connections, and this system doesn't have it "
-				"yet (RenkuOS/Source pull request #678). Until it does, "
-				"nothing is filtered."),
+				"It needs the connection policy of Renku OS's network stack "
+				"(network/policy, version 2) to hold and block connections, "
+				"and this system doesn't have it. Until it does, nothing is "
+				"filtered."),
 			B_TRANSLATE("Bummer"), NULL, NULL, B_WIDTH_AS_USUAL, B_STOP_ALERT);
 		alert->SetShortcut(0, B_ESCAPE);
 		alert->Go(NULL);

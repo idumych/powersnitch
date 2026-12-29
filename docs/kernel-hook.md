@@ -1,93 +1,85 @@
-# PowerSnitch kernel hook (Renku network stack)
+# PowerSnitch and the kernel: network/policy
 
 Haiku has no packet filter. PowerSnitch needs one place in the kernel where a
-new connection can be held until a userland daemon decides. This is that hook,
-proposed for RenkuOS/Source.
+new connection waits until a userland program decides. On Renku OS that is
+the connection policy, `network/policy` (`headers/private/net/net_policy.h`;
+a copy is in `src/server/kernel/net_policy.h`). PowerSnitch needs its
+**version 2** (RenkuOS/Source pull request #2435, which adds
+`NET_POLICY_SHUTDOWN`); the haiku package provides it as the resolvable
+`net_policy = 2`.
 
-## Where
+It replaces PowerSnitch's own kernel hook (RenkuOS/Source pull request #678,
+`NET_FILTER_*` ioctls), which is no longer used.
 
-The socket layer, `src/add-ons/kernel/network/stack/net_socket.cpp`, not the
-packet path. Every socket already records the team that opened it
-(`net_socket_private::owner`, set in `socket_open()`, inherited by accepted
-sockets in `socket_spawn_pending()`), so the verdict is per app with no port
+## What the kernel asks
+
+The protocols ask before a connection begins, never per packet of one
+already allowed (see the header for the details):
+
+| Event | Asked | While waiting |
+|---|---|---|
+| Outgoing TCP | before the SYN of `connect()` | the SYN is held back and the connect keeps trying (every 0.25 s at most); a blocking `connect()` waits as for a slow peer |
+| Outgoing UDP | for each destination | `send()` waits up to 2 s, then the datagram is dropped as if lost |
+| Incoming TCP | when a SYN reaches a listening socket | the SYN is dropped; the peer's retry gets in once answered |
+| Incoming UDP | for each datagram not answering one the program sent | dropped |
+
+Loopback is never asked. The program is the team of the socket's caller
+(going out) or owner (coming in), so the verdict is per app with no port
 tables or guessing, unlike SnitchBox's WinDivert path on Windows.
 
-| Event | Hook point | Notes |
-|---|---|---|
-| Outgoing TCP / connected UDP | `socket_connect()`, before `first_info->connect()` | held until the verdict, for non-blocking sockets too |
-| Unconnected UDP (`sendto`) | `socket_send()`, after the destination is known | verdict cached on the socket for the last destination, so a DNS client's packet stream asks once |
-| Incoming TCP | `socket_accept()`, after `first_info->accept()` | on deny the accepted socket is aborted and accept() continues to the next one; held for non-blocking sockets too |
+## Protocol with the server
 
-Loopback (127.0.0.0/8, ::1) and `AF_UNIX` sockets are never asked.
+`powersnitch_server` uses the generic syscall `"network/policy"`
+(`_kern_generic_syscall`, root only), in `src/server/KernelFilter.cpp`:
 
-## Protocol with the daemon
+- `NET_POLICY_ATTACH(port_id)` makes it the decider (one at a time:
+  `B_BUSY` while another one's port is alive). Questions come to that port
+  as `NET_POLICY_QUESTION` messages (`net_policy_question`: serial,
+  direction, protocol, team, local and peer address), read on a thread of
+  their own and passed to `Engine::Decide`.
+- `NET_POLICY_VERDICTS` answers. A verdict is kept by the kernel for the
+  program (team), direction, protocol and peer address and port (coming in:
+  the local port and the peer's address), for a number of seconds, 0 meaning
+  until `NET_POLICY_FLUSH`. PowerSnitch keeps:
+  - answers from rules, the mode or the filter switch until the rules
+    change (0): every change flushes them;
+  - one-time answers for what is left of the engine's 30 s (TCP) / 120 s
+    (UDP) for the same question;
+  - an alert's answer for 10 s; with a rule, the flush follows anyway.
 
-Through `ioctl()` on any AF_INET/AF_INET6 socket, handled in
-`socket_control()` before the protocol sees it (`headers/private/net/net_filter.h`):
+  A kept answer isn't asked about again, so the Network Monitor counts a
+  program's connections to one remote once per answer, not each connection.
+- `NET_POLICY_FLUSH` after a rule change, and `NET_POLICY_SHUTDOWN` (team,
+  peer; an empty address or port 0 matches any; returns the count) for each
+  live connection that the changed rules now deny and the old ones didn't.
+- `NET_POLICY_DETACH` when the server quits.
 
-- `NET_FILTER_REGISTER(port_id)`: one server at a time (a second one gets
-  `B_BUSY` while the first one's port is alive); the caller's team is the
-  server and is never asked about its own sockets. Needs root.
-- On an event, the kernel writes a `net_filter_request` to the port:
-  `{ id, team, direction, family, protocol, local sockaddr, remote sockaddr }`,
-  and waits on a condition variable.
-- `NET_FILTER_VERDICT({ id, verdict })` wakes it. A denied call fails with
-  `EPERM` (`B_NOT_ALLOWED`).
-- `NET_FILTER_FLUSH`: forget the verdicts cached on datagram sockets (after a
-  rule change).
-- `NET_FILTER_ABORT({ team, remote })`: shut down (`SHUT_RDWR`) established
-  sockets a changed rule now denies (SnitchBox does this on Windows). Team -1
-  and an empty address match anything, port 0 any port;
-  returns the count.
+**DNS answers**, so the server can name addresses: the kernel passes each UDP
+datagram from port 53 that answers what a program was allowed to send there,
+as `NET_POLICY_DNS_ANSWER` (`net_policy_dns`: team, server; then the
+message). There are no copies of queries: the answer's header (its id) stands
+for the query, so names count only from servers the program was allowed to
+ask and, as before, only from the system's DNS servers. DNS over TCP isn't
+passed on.
 
-- DNS copies, so the server can name addresses: each allowed datagram sent
-  to port 53 (`socket_send()`, after the filter) and each datagram received
-  from port 53 (`socket_receive()`, from the `net_buffer`, which carries the
-  sender) is written to the port as a `net_filter_dns` message
-  (`NET_FILTER_DNS_CODE`: team, local and remote address, payload; queries cut
-  to 512 bytes, answers to 4096). Written without waiting: a full port drops
-  the copy, never the datagram. Only UDP; DNS over TCP isn't copied.
+## When the server ends
 
-**Fail-open, like SnitchBox:** when the daemon's port is deleted (it quit or
-crashed) the filter unregisters and all waiters are allowed. A per-request
-timeout (default 60 s, the alert window's lifetime) denies.
+- **Quits** (`NET_POLICY_DETACH`): everything is allowed, as without a
+  firewall, until the server runs again.
+- **Dies** (killed, crashed): the kernel notices on its next question. Then
+  outgoing connections are allowed, so the computer keeps its network, and
+  incoming ones are refused, so services here are never opened by a crash.
+  The answers it gave stay in force (rule answers until the next server
+  flushes them). launch_daemon starts the server again.
 
-## What the daemon does
-
-`powersnitch_server` (a BApplication, launched by launch_daemon) registers,
-answers known connections from the rules core at once, and forwards unknown
-ones to the PowerSnitch app's alert window over BMessenger. Rules, `.lsrules`,
-blocklists and profiles live in the portable C++ core (`src/core/`, no Haiku
-headers, `make test` on the host).
+Unlike #678 nothing is denied after a timeout: an alert nobody answers holds
+the connection until the program gives up (a blocking TCP `connect()` after
+75 s, with "Operation would block").
 
 The Network Monitor needs no hook: `get_next_socket_stat()` already returns
 each socket's owner team, addresses and protocol on stock Haiku.
 
-## Status (2026-11-25)
+## Tests
 
-Implemented against Renku 9c2804e (the hrev60107+570 test image), saved as
-`kernel/renku-net-filter.patch` (`net_filter.h`, `net_filter.cpp`, hooks in
-`net_socket.cpp`; 769 lines added). On current main every hunk applies except
-the `socket_acquire` forward declaration, which main already has.
-
-- `kernel/build-stack.sh` builds the stack add-on in the guest with jam's
-  KernelAddon flags. Installed to
-  `/boot/system/non-packaged/add-ons/kernel/network/stack`, it loads instead of
-  the packaged one.
-- `tools/filtertest.cpp` is a test server (deny by address or app, delay, never
-  answer, abort); `tools/nettest.cpp` a connect/sendto/accept/hold client.
-- `kernel/test-hook.sh`: 44 end-to-end checks, all passing (`LONG=1` adds the
-  60 s timeout): no server = unfiltered; allow/deny for blocking and
-  non-blocking TCP, connected and unconnected UDP, incoming accept; deny by app
-  (curl); loopback never asked; deny cached per datagram destination; held
-  until a delayed verdict; server killed mid-request fails open; timeout
-  denies; second server busy; abort cuts a live connection; DNS copies (query
-  after its request was allowed, answer with matching id and port, A and AAAA
-  names parsed by the core's DnsReader, denied queries not copied, a stalled
-  server never holds DNS: 200 queries in under a second). Also a burst of 40
-  concurrent connections against a server answering once a second (all
-  correct), and no panics or asserts in the syslog.
-- IPv6: the filter's decisions and log lines are checked for IPv6
-  destinations, but slirp gave the guest no working IPv6 link, so no IPv6
-  traffic actually flowed. Retest where the guest has IPv6.
-- Not exercised yet: `NET_FILTER_FLUSH`, abort on IPv6, arm64.
+`tests/server-test.sh` drives the server in the test VM with pscli and real
+programs against `network/policy` version 2 (see docs/server.md).

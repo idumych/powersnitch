@@ -458,7 +458,7 @@ struct Harness {
 
 	Answer Ask(const std::string& path, const char* ip, uint16_t port,
 		Proto proto = Proto::Tcp, Direction dir = Direction::Outgoing,
-		int32_t team = 100, uint32_t* id = NULL)
+		int32_t team = 100, uint32_t* id = NULL, Time* keep = NULL)
 	{
 		Request r;
 		r.id = nextId++;
@@ -476,7 +476,7 @@ struct Harness {
 		}
 		if (id != NULL)
 			*id = r.id;
-		return engine->Decide(r);
+		return engine->Decide(r, keep);
 	}
 
 	bool Answered(uint32_t id, bool allow) const
@@ -518,8 +518,11 @@ TestEngine()
 	// DNS answers count only for an observed query
 	h.Reply("192.168.1.1", 55555, "www.example.com", {93, 184, 216, 34});
 	Check(h.Host("93.184.216.34").empty(), "unasked DNS answer gives no name");
-	Check(h.Ask("/boot/system/bin/curl", "192.168.1.1", 53, Proto::Udp) == Answer::Allow,
+	Time keep = -1;
+	Check(h.Ask("/boot/system/bin/curl", "192.168.1.1", 53, Proto::Udp,
+		Direction::Outgoing, 100, NULL, &keep) == Answer::Allow,
 		"DNS query passes (factory rule)");
+	Check(keep == 0, "... and the kernel keeps a rule's answer until the rules change");
 	h.Query("192.168.1.1", 55555, "www.example.com");
 	h.Reply("192.168.1.1", 55555, "www.example.com", {93, 184, 216, 34});
 	Check(h.Host("93.184.216.34") == "www.example.com", "DNS answer is remembered");
@@ -564,8 +567,9 @@ TestEngine()
 		== Answer::Held, "spy is held");
 	e.Resolve(e.Alerts()[0].id, false, std::nullopt);
 	Check(h.Answered(spyId, false), "deny once answers the request");
-	Check(h.Ask(spy, "198.51.100.9", 80, Proto::Tcp, Direction::Outgoing, 200)
-		== Answer::Deny, "a repeat is denied at once");
+	Check(h.Ask(spy, "198.51.100.9", 80, Proto::Tcp, Direction::Outgoing, 200,
+		NULL, &keep) == Answer::Deny, "a repeat is denied at once");
+	Check(keep == 30, "... and kept by the kernel only for the rest of the 30 s");
 	h.clock += 40;
 	Check(h.Ask(spy, "198.51.100.9", 80, Proto::Tcp, Direction::Outgoing, 200)
 		== Answer::Held, "after the one-time answer expires it asks again");

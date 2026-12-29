@@ -1,4 +1,4 @@
-// powersnitch_server: connects the kernel's connection filter to the engine,
+// powersnitch_server: connects the kernel's connection policy to the engine,
 // keeps the configuration, and serves the PowerSnitch app.
 #pragma once
 
@@ -32,8 +32,8 @@ public:
 
 private:
 	void _StartEngine();
-	void _OnRequest(const net_filter_request& request);
-	void _OnDns(const net_filter_dns& dns, const uint8* data);
+	void _OnQuestion(const net_policy_question& question);
+	void _OnDns(const net_policy_dns& dns, const uint8* data, size_t length);
 	void _RulesApplied(std::shared_ptr<const ps::RuleSet> before,
 		std::shared_ptr<const ps::RuleSet> after);
 

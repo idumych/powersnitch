@@ -29,6 +29,10 @@ enum {
 
 static const int64 kDayMs = 86400000LL;
 static const char* const kCurl = "/boot/system/bin/curl";
+// how long the kernel keeps an alert's answer: one-time answers the engine
+// keeps itself and gives again when asked (Decide()'s keep); answers with a
+// rule are flushed anyway, as the rules change
+static const uint32 kAlertAnswerSeconds = 10;
 
 
 static int64
@@ -143,7 +147,9 @@ Server::_StartEngine()
 	fEngine.reset(new Engine(fStore, fBootId));
 	fEngine->selfPath = SystemInfo::OwnPath();
 	Engine::Hooks& hooks = fEngine->hooks;
-	hooks.answer = [this](uint32_t id, bool allow) { fFilter.Verdict(id, allow); };
+	hooks.answer = [this](uint32_t id, bool allow) {
+		fFilter.Verdict(id, allow, kAlertAnswerSeconds);
+	};
 	hooks.isAlive = [](int32_t team) { return TeamPaths::IsAlive(team); };
 	hooks.alertsChanged = [this] {
 		if (!fAlertsPending.exchange(true))
@@ -158,8 +164,10 @@ Server::_StartEngine()
 	_CheckDnsServers(true);
 
 	status_t status = fFilter.Start(
-		[this](const net_filter_request& r) { _OnRequest(r); },
-		[this](const net_filter_dns& d, const uint8* data) { _OnDns(d, data); });
+		[this](const net_policy_question& q) { _OnQuestion(q); },
+		[this](const net_policy_dns& d, const uint8* data, size_t length) {
+			_OnDns(d, data, length);
+		});
 	fFilterStatus = status == B_OK ? PS_FILTER_ACTIVE
 		: status == B_BUSY ? PS_FILTER_TAKEN : PS_FILTER_UNAVAILABLE;
 	if (status != B_OK) {
@@ -170,31 +178,32 @@ Server::_StartEngine()
 
 
 void
-Server::_OnRequest(const net_filter_request& r)
+Server::_OnQuestion(const net_policy_question& q)
 {
 	{
 		std::lock_guard<std::mutex> _(fLock);
-		if (fHelpers.count(r.team) > 0) {
-			fFilter.Verdict(r.id, true);
+		if (fHelpers.count(q.team) > 0) {
+			fFilter.Verdict(q.serial, true, 0);
 			return;
 		}
 	}
 	Request request;
-	request.id = r.id;
-	request.team = r.team;
-	request.processPath = TeamPaths::Path(r.team);
-	request.direction = r.direction == NET_FILTER_INCOMING
+	request.id = q.serial;
+	request.team = q.team;
+	request.processPath = TeamPaths::Path(q.team);
+	request.direction = q.direction == NET_POLICY_INBOUND
 		? Direction::Incoming : Direction::Outgoing;
-	request.protocol = r.protocol == IPPROTO_TCP ? Proto::Tcp : Proto::Udp;
-	request.remote = key_of(r.remote);
-	request.remotePort = port_of(r.remote);
-	request.localPort = port_of(r.local);
-	switch (fEngine->Decide(request)) {
+	request.protocol = q.protocol == IPPROTO_TCP ? Proto::Tcp : Proto::Udp;
+	request.remote = key_of(q.peer);
+	request.remotePort = port_of(q.peer);
+	request.localPort = port_of(q.local);
+	Time keep;
+	switch (fEngine->Decide(request, &keep)) {
 		case Answer::Allow:
-			fFilter.Verdict(r.id, true);
+			fFilter.Verdict(q.serial, true, (uint32)keep);
 			break;
 		case Answer::Deny:
-			fFilter.Verdict(r.id, false);
+			fFilter.Verdict(q.serial, false, (uint32)keep);
 			break;
 		case Answer::Held:
 			break;	// answered through hooks.answer
@@ -202,15 +211,22 @@ Server::_OnRequest(const net_filter_request& r)
 }
 
 
+/*!	The kernel passes on DNS answers only, from servers the program was
+	allowed to send to, not the queries. An answer repeats its query: its
+	header without the answer bit stands for the query the engine wants to
+	have seen.
+*/
 void
-Server::_OnDns(const net_filter_dns& dns, const uint8* data)
+Server::_OnDns(const net_policy_dns& dns, const uint8* data, size_t length)
 {
-	const IpKey server = key_of(dns.remote);
-	const uint16 localPort = port_of(dns.local);
-	if (dns.direction == NET_FILTER_OUTGOING)
-		fEngine->DnsQuerySent(server, localPort, data, dns.length);
-	else
-		fEngine->DnsAnswerReceived(server, localPort, data, dns.length);
+	uint8 query[12];
+	if (length < sizeof(query))
+		return;
+	memcpy(query, data, sizeof(query));
+	query[2] &= ~0x80;
+	const IpKey server = key_of(dns.server);
+	fEngine->DnsQuerySent(server, 0, query, sizeof(query));
+	fEngine->DnsAnswerReceived(server, 0, data, length);
 }
 
 

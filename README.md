@@ -14,10 +14,10 @@ same user, so a hostile one can answer its own alert, turn the filter off
 through the server's messages, or stop the server (then nothing is filtered
 until launch_daemon starts it again).
 
-It needs **Renku OS with the connection filter** in its network stack
-(`kernel/renku-net-filter.patch`, not merged yet). On a system without it
-the app says once, in a popup, that it isn't supported there, and nothing is
-filtered.
+It needs **Renku OS with the connection policy** `network/policy`,
+version 2 (the `net_policy = 2` resolvable; RenkuOS/Source pull request
+#2435, not merged yet). On a system without it the app says once, in a
+popup, that it isn't supported there, and nothing is filtered.
 
 On Renku OS, PowerSnitch is also in [Spritz Depot](https://spritzdepot.desktoponfire.com/app/io.github.idumych.powersnitch), which installs it and follows new releases.
 
@@ -39,7 +39,7 @@ Network monitor: what each program connected to, with a blocklist hit.
 
 | Part | What it is | Docs |
 |---|---|---|
-| Kernel hook | holds new connections and asks a server; copies DNS answers | docs/kernel-hook.md |
+| `network/policy` | the kernel holds new connections and asks the server; passes on DNS answers | docs/kernel-hook.md |
 | `src/core` | rules, blocklists, profiles, DNS names (portable C++17, `make test`) | docs/core.md |
 | `powersnitch_server` | connects the hook to the rules; started by launch_daemon | docs/server.md |
 | `PowerSnitch` | alert window, rules, Network monitor, blocklists, settings | docs/app.md |

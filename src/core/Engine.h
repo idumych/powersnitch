@@ -116,7 +116,9 @@ public:
 	// The program's own path; it is never filtered.
 	std::string selfPath;
 
-	Answer Decide(const Request& request);
+	// keep: how long the kernel may keep an Allow or Deny, in seconds; 0
+	// until the rules change (hooks.rulesApplied)
+	Answer Decide(const Request& request, Time* keep = NULL);
 	// The answer from the alert window; with a rule the decision is kept.
 	void Resolve(int64_t alertId, bool allow, const std::optional<Rule>& rule);
 	// Changes rules or settings under the lock and applies them at once.

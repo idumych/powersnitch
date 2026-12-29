@@ -12,7 +12,7 @@
  *   nettest listen PORT [COUNT] [6] accept() COUNT connections, on IPv4 (or
  *                                   IPv6 with "6"; Haiku has no dual-stack)
  *   nettest hold HOST PORT          connect, then read until EOF; prints how
- *                                   it ended (for NET_FILTER_ABORT)
+ *                                   it ended (for NET_POLICY_SHUTDOWN)
  *   nettest exec HOST PORT PROG [ARG...]
  *                                   connect, then exec PROG in the same team
  * HOST is a numeric IPv4 or IPv6 address.

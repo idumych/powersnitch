@@ -169,10 +169,12 @@ silent_reason(bool allow)
 
 
 Answer
-Engine::Decide(const Request& request)
+Engine::Decide(const Request& request, Time* keep)
 {
 	bool changed = false;
 	Answer result;
+	if (keep != NULL)
+		*keep = 0;
 	{
 		std::lock_guard<std::mutex> _(fLock);
 		const Settings& s = fStore.settings;
@@ -197,8 +199,11 @@ Engine::Decide(const Request& request)
 		const std::string question = _QuestionKey(conn);
 		auto recent = fRecent.find(question);
 		if (recent != fRecent.end() && recent->second.generation == fGeneration
-			&& recent->second.expires > now)
+			&& recent->second.expires > now) {
+			if (keep != NULL)
+				*keep = recent->second.expires - now;
 			return recent->second.allow ? Answer::Allow : Answer::Deny;
+		}
 
 		Decision d = fRules->Evaluate(conn, now);
 		std::string reason = d.Reason();
